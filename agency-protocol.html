@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agency Protocol Cheat Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0eeea;
+    --surface: #ffffff;
+    --ink: #1a1714;
+    --ink-soft: #6b665f;
+    --ink-muted: #a09a92;
+    --accent: #2b5ce6;
+    --accent-light: #e8edfd;
+    --canan: #7c3aed;
+    --canan-light: #f0ebff;
+    --tejas: #0891b2;
+    --tejas-light: #e0f6fc;
+    --elite: #d97706;
+    --elite-light: #fef3e0;
+    --jeab: #16a34a;
+    --jeab-light: #e0f5ea;
+    --rnk: #db2777;
+    --rnk-light: #fce7f3;
+    --danger: #dc2626;
+    --danger-light: #fee2e2;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.07);
+    --shadow-hover: 0 12px 40px rgba(0,0,0,0.13);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(240,238,234,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(0,0,0,0.07);
+    padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .nav-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: -0.3px; }
+  .nav-logo span { color: var(--accent); }
+  .nav-pills { display: flex; gap: 6px; }
+  .nav-pill {
+    padding: 6px 14px; border-radius: 99px; font-size: 13px; font-weight: 500;
+    border: none; cursor: pointer; transition: all .2s;
+    background: transparent; color: var(--ink-soft);
+  }
+  .nav-pill:hover, .nav-pill.active {
+    background: var(--ink); color: #fff;
+  }
+  .nav-pill.danger-pill.active { background: var(--danger); }
+
+  /* HERO */
+  .hero {
+    padding: 56px 24px 40px;
+    max-width: 900px; margin: 0 auto;
+    text-align: center;
+    animation: fadeUp .5s ease both;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent-light); color: var(--accent);
+    font-size: 12px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase;
+    padding: 5px 12px; border-radius: 99px; margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: clamp(28px, 5vw, 46px); line-height: 1.1; letter-spacing: -1px;
+    color: var(--ink);
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero p { margin-top: 12px; color: var(--ink-soft); font-size: 15px; max-width: 500px; margin-inline: auto; }
+
+  /* SEARCH + FILTER */
+  .controls {
+    max-width: 900px; margin: 0 auto 32px;
+    padding: 0 24px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    animation: fadeUp .5s .1s ease both;
+  }
+  .search-wrap {
+    flex: 1; min-width: 200px; position: relative;
+  }
+  .search-wrap svg {
+    position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
+    color: var(--ink-muted);
+  }
+  #search {
+    width: 100%; padding: 10px 14px 10px 38px;
+    border: 1.5px solid rgba(0,0,0,0.1); border-radius: 99px;
+    background: var(--surface); font-family: 'DM Sans', sans-serif;
+    font-size: 14px; outline: none; transition: border-color .2s;
+  }
+  #search:focus { border-color: var(--accent); }
+  .filter-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 7px 14px; border-radius: 99px; font-size: 12px; font-weight: 600;
+    border: 1.5px solid transparent; cursor: pointer; transition: all .18s;
+    background: var(--surface); color: var(--ink-soft); border-color: rgba(0,0,0,0.1);
+  }
+  .filter-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
+  .filter-btn[data-filter="all"].active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .filter-btn[data-filter="hands-off"].active { background: var(--canan); color: #fff; border-color: var(--canan); }
+  .filter-btn[data-filter="consult"].active { background: var(--elite); color: #fff; border-color: var(--elite); }
+  .filter-btn[data-filter="waived"].active { background: var(--jeab); color: #fff; border-color: var(--jeab); }
+  .filter-btn[data-filter="vacation"].active { background: var(--rnk); color: #fff; border-color: var(--rnk); }
+
+  /* MODE TOGGLE */
+  .mode-toggle {
+    max-width: 900px; margin: 0 auto 20px;
+    padding: 0 24px;
+    display: flex; gap: 8px; align-items: center;
+    animation: fadeUp .5s .15s ease both;
+  }
+  .mode-label { font-size: 12px; color: var(--ink-muted); font-weight: 500; margin-right: 4px; }
+  .mode-btn {
+    padding: 6px 14px; border-radius: 99px; font-size: 12px; font-weight: 600;
+    border: 1.5px solid rgba(0,0,0,0.1); cursor: pointer; transition: all .18s;
+    background: var(--surface); color: var(--ink-soft);
+  }
+  .mode-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* GRID */
+  .grid {
+    max-width: 900px; margin: 0 auto;
+    padding: 0 24px 24px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden;
+    cursor: pointer; transition: all .22s cubic-bezier(.34,1.2,.64,1);
+    animation: fadeUp .4s ease both;
+    position: relative;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+  .card.hidden { display: none; }
+  .card-accent-bar { height: 4px; }
+  .card[data-agency="CANAN"] .card-accent-bar { background: var(--canan); }
+  .card[data-agency="TEJAS"] .card-accent-bar { background: var(--tejas); }
+  .card[data-agency="ELITE"] .card-accent-bar { background: var(--elite); }
+  .card[data-agency="JEAB"] .card-accent-bar { background: var(--jeab); }
+  .card[data-agency="RNK"] .card-accent-bar { background: var(--rnk); }
+
+  .card-inner { padding: 20px 20px 16px; perspective: 600px; }
+
+  /* FLIP MODE */
+  .flip-container { position: relative; width: 100%; height: 180px; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.4,0,.2,1); }
+  .flip-container.flipped { transform: rotateY(180deg); }
+  .flip-front, .flip-back {
+    position: absolute; inset: 0; backface-visibility: hidden;
+    display: flex; flex-direction: column;
+  }
+  .flip-back { transform: rotateY(180deg); }
+
+  /* Card header */
+  .card-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+  .card-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; flex-shrink: 0;
+  }
+  .card[data-agency="CANAN"] .card-icon { background: var(--canan-light); }
+  .card[data-agency="TEJAS"] .card-icon { background: var(--tejas-light); }
+  .card[data-agency="ELITE"] .card-icon { background: var(--elite-light); }
+  .card[data-agency="JEAB"] .card-icon { background: var(--jeab-light); }
+  .card[data-agency="RNK"] .card-icon { background: var(--rnk-light); }
+
+  .card-title-group { flex: 1; }
+  .card-name {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 20px;
+    letter-spacing: -0.5px; line-height: 1;
+  }
+  .card[data-agency="CANAN"] .card-name { color: var(--canan); }
+  .card[data-agency="TEJAS"] .card-name { color: var(--tejas); }
+  .card[data-agency="ELITE"] .card-name { color: var(--elite); }
+  .card[data-agency="JEAB"] .card-name { color: var(--jeab); }
+  .card[data-agency="RNK"] .card-name { color: var(--rnk); }
+
+  .card-focus {
+    margin-top: 4px; font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: .5px; color: var(--ink-muted);
+  }
+  .card-badge {
+    display: inline-block; padding: 3px 9px; border-radius: 99px;
+    font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
+  }
+  .card[data-agency="CANAN"] .card-badge, .card[data-agency="TEJAS"] .card-badge { background: var(--canan-light); color: var(--canan); }
+  .card[data-agency="ELITE"] .card-badge { background: var(--elite-light); color: var(--elite); }
+  .card[data-agency="JEAB"] .card-badge { background: var(--jeab-light); color: var(--jeab); }
+  .card[data-agency="RNK"] .card-badge { background: var(--rnk-light); color: var(--rnk); }
+
+  .card-rule {
+    font-size: 13.5px; color: var(--ink-soft); line-height: 1.55;
+    padding: 10px 12px; background: var(--bg); border-radius: var(--radius-sm);
+    flex: 1;
+  }
+  .card-rule strong { color: var(--ink); }
+  .card-rule .no { color: var(--danger); font-weight: 600; }
+  .card-rule .yes { color: var(--jeab); font-weight: 600; }
+
+  .card-footer {
+    padding: 10px 20px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .flip-hint {
+    font-size: 11px; color: var(--ink-muted); display: flex; align-items: center; gap: 4px;
+  }
+  .card-status {
+    width: 8px; height: 8px; border-radius: 99px;
+    background: var(--jeab); box-shadow: 0 0 0 2px var(--jeab-light);
+  }
+  /* quiz mode back */
+  .quiz-question {
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px;
+    text-align: center; padding: 20px 8px 0;
+    color: var(--ink);
+  }
+  .quiz-tap {
+    font-size: 12px; color: var(--ink-muted); text-align: center;
+    margin-top: auto; padding-bottom: 4px;
+  }
+  .flip-back .card-rule { margin-top: 8px; }
+
+  /* SPECIAL EXCEPTION BANNER */
+  .exception-banner {
+    max-width: 900px; margin: 0 auto 32px;
+    padding: 0 24px;
+    animation: fadeUp .5s .25s ease both;
+  }
+  .exception-card {
+    background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 50%, #b91c1c 100%);
+    border-radius: var(--radius); padding: 22px 24px;
+    color: #fff; position: relative; overflow: hidden;
+    cursor: pointer; transition: all .22s;
+  }
+  .exception-card:hover { transform: translateY(-2px); box-shadow: 0 16px 48px rgba(220,38,38,.3); }
+  .exception-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='30'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") repeat;
+    pointer-events: none;
+  }
+  .exc-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .exc-pulse {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: rgba(255,255,255,.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+    animation: pulse 2s ease infinite;
+  }
+  .exc-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; }
+  .exc-subtitle { font-size: 12px; opacity: .7; font-weight: 400; }
+  .exc-body { font-size: 14px; line-height: 1.6; opacity: .9; }
+  .exc-body strong { opacity: 1; font-weight: 600; }
+  .exc-body .exc-tag {
+    display: inline-block; background: rgba(255,255,255,.2);
+    padding: 2px 8px; border-radius: 6px; font-weight: 700;
+  }
+  .exc-steps {
+    display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap;
+  }
+  .exc-step {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,.12); border-radius: var(--radius-sm);
+    padding: 8px 14px; font-size: 13px; font-weight: 500;
+  }
+  .exc-step-num {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: rgba(255,255,255,.25); display: flex; align-items: center;
+    justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0;
+  }
+  .exc-expand { margin-top: 12px; font-size: 12px; opacity: .6; }
+
+  /* QUIZ BAR */
+  .quiz-bar {
+    max-width: 900px; margin: 0 auto 16px;
+    padding: 0 24px;
+    display: none;
+  }
+  .quiz-bar.visible { display: block; }
+  .quiz-progress {
+    background: var(--surface); border-radius: var(--radius); padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+  .quiz-progress-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .quiz-progress-label { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+  .quiz-score { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px; color: var(--accent); }
+  .progress-track { height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width .4s ease; width: 0%; }
+  .quiz-btn {
+    margin-top: 12px; padding: 8px 18px;
+    background: var(--accent); color: #fff; border: none; border-radius: 99px;
+    font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: all .18s;
+  }
+  .quiz-btn:hover { background: #1d4ed8; transform: translateY(-1px); }
+
+  /* EMPTY STATE */
+  .empty {
+    max-width: 900px; margin: 0 auto;
+    padding: 60px 24px; text-align: center; display: none;
+  }
+  .empty.visible { display: block; }
+  .empty-emoji { font-size: 48px; margin-bottom: 12px; }
+  .empty p { color: var(--ink-muted); font-size: 15px; }
+
+  /* TOOLTIP */
+  .tooltip {
+    position: fixed; z-index: 200;
+    background: var(--ink); color: #fff;
+    font-size: 12px; padding: 6px 12px; border-radius: 8px;
+    pointer-events: none; opacity: 0; transform: translateY(4px);
+    transition: all .15s; white-space: nowrap;
+  }
+  .tooltip.visible { opacity: 1; transform: translateY(0); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,255,255,.3); } 50% { box-shadow: 0 0 0 8px rgba(255,255,255,0); } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .shake { animation: shake .3s ease; }
+
+  /* CHECKED OVERLAY */
+  .card-checked {
+    position: absolute; inset: 0; background: rgba(22,163,74,.08);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+    border-radius: var(--radius);
+  }
+  .card-checked .checkmark { font-size: 40px; transform: scale(0); transition: transform .3s .05s cubic-bezier(.34,1.6,.64,1); }
+  .card.reviewed .card-checked { opacity: 1; }
+  .card.reviewed .card-checked .checkmark { transform: scale(1); }
+
+  /* BOTTOM SPACER */
+  .spacer { height: 80px; }
+
+  /* MOBILE */
+  @media (max-width: 600px) {
+    .nav-pills { display: none; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Agency<span>Protocol</span></div>
+  <div class="nav-pills">
+    <button class="nav-pill active" onclick="setView('cards')">Cards</button>
+    <button class="nav-pill" onclick="setView('quiz')">Quiz Mode</button>
+    <button class="nav-pill danger-pill" onclick="scrollToException()">🚨 Exception</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">📋 Quick Reference · 5 Agencies</div>
+  <h1>Agency <em>Protocol</em><br>Cheat Sheet</h1>
+  <p>Your at-a-glance guide to every agency rule. Click cards to flip, use Quiz Mode to test your memory.</p>
+</div>
+
+<!-- SEARCH + FILTER -->
+<div class="controls">
+  <div class="search-wrap">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="search" placeholder="Search agency or rule…" oninput="filterCards()">
+  </div>
+  <div class="filter-btns">
+    <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">All</button>
+    <button class="filter-btn" data-filter="hands-off" onclick="setFilter('hands-off', this)">💰 Hands-Off</button>
+    <button class="filter-btn" data-filter="consult" onclick="setFilter('consult', this)">⚠️ Consult</button>
+    <button class="filter-btn" data-filter="waived" onclick="setFilter('waived', this)">🆓 Waived</button>
+    <button class="filter-btn" data-filter="vacation" onclick="setFilter('vacation', this)">🏖️ Vacation</button>
+  </div>
+</div>
+
+<!-- MODE TOGGLE -->
+<div class="mode-toggle">
+  <span class="mode-label">View:</span>
+  <button class="mode-btn active" id="mode-read" onclick="setMode('read')">📖 Read</button>
+  <button class="mode-btn" id="mode-flip" onclick="setMode('flip')">🔄 Flip</button>
+</div>
+
+<!-- QUIZ PROGRESS BAR -->
+<div class="quiz-bar" id="quizBar">
+  <div class="quiz-progress">
+    <div class="quiz-progress-top">
+      <span class="quiz-progress-label" id="quizLabel">Tap a card to reveal its rule</span>
+      <span class="quiz-score" id="quizScore">0 / 5</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <button class="quiz-btn" onclick="resetQuiz()">↺ Reset Quiz</button>
+  </div>
+</div>
+
+<!-- CARDS -->
+<div class="grid" id="cardGrid">
+
+  <!-- CANAN -->
+  <div class="card" data-agency="CANAN" data-category="hands-off" data-keywords="canan hands-off payments process initial requests">
+    <div class="card-accent-bar"></div>
+    <div class="card-inner">
+      <div class="flip-container" id="flip-CANAN">
+        <div class="flip-front">
+          <div class="card-header">
+            <div class="card-icon">🤫</div>
+            <div class="card-title-group">
+              <div class="card-name">CANAN</div>
+              <div class="card-focus">Hands-Off Payments</div>
+            </div>
+            <span class="card-badge">Hands-Off</span>
+          </div>
+          <div class="card-rule">
+            Process <strong>initial requests only</strong>.<br>
+            <span class="no">✗ Do NOT discuss payments</span> with students or the agency.
+          </div>
+        </div>
+        <div class="flip-back">
+          <div class="quiz-question">What is the rule for CANAN? 🤫</div>
+          <div class="card-rule" style="margin-top:10px">
+            Process <strong>initial requests only</strong>.<br>
+            <span class="no">✗ No payment discussions</span> — not with students, not with agency.
+          </div>
+          <div class="quiz-tap">Tap again to flip back</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <span class="flip-hint"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 .49-3.65"/></svg> Click to flip</span>
+      <div class="card-status"></div>
+    </div>
+    <div class="card-checked"><div class="checkmark">✅</div></div>
+  </div>
+
+  <!-- TEJAS -->
+  <div class="card" data-agency="TEJAS" data-category="hands-off" data-keywords="tejas hands-off payments identical canan process initial">
+    <div class="card-accent-bar"></div>
+    <div class="card-inner">
+      <div class="flip-container" id="flip-TEJAS">
+        <div class="flip-front">
+          <div class="card-header">
+            <div class="card-icon">👯</div>
+            <div class="card-title-group">
+              <div class="card-name">TEJAS</div>
+              <div class="card-focus">Hands-Off Payments</div>
+            </div>
+            <span class="card-badge">Hands-Off</span>
+          </div>
+          <div class="card-rule">
+            <strong>Identical to CANAN.</strong> Process initial requests only.<br>
+            <span class="no">✗ No payment talk</span> — zero exceptions.
+          </div>
+        </div>
+        <div class="flip-back">
+          <div class="quiz-question">What is the rule for TEJAS? 👯</div>
+          <div class="card-rule" style="margin-top:10px">
+            Mirrors CANAN exactly. <strong>Initial requests only.</strong><br>
+            <span class="no">✗ Never discuss payments</span> with anyone.
+          </div>
+          <div class="quiz-tap">Tap again to flip back</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <span class="flip-hint"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 .49-3.65"/></svg> Click to flip</span>
+      <div class="card-status" style="background:var(--tejas);box-shadow:0 0 0 2px var(--tejas-light)"></div>
+    </div>
+    <div class="card-checked"><div class="checkmark">✅</div></div>
+  </div>
+
+  <!-- ELITE -->
+  <div class="card" data-agency="ELITE" data-category="consult" data-keywords="elite consult first warnings commission speak agency">
+    <div class="card-accent-bar"></div>
+    <div class="card-inner">
+      <div class="flip-container" id="flip-ELITE">
+        <div class="flip-front">
+          <div class="card-header">
+            <div class="card-icon">⚠️</div>
+            <div class="card-title-group">
+              <div class="card-name">ELITE</div>
+              <div class="card-focus">Consult First</div>
+            </div>
+            <span class="card-badge">Consult</span>
+          </div>
+          <div class="card-rule">
+            Speak with agency <strong>before any formal warnings</strong>.<br>
+            <span class="yes">✓ Wait</span> for them to send the commission first.
+          </div>
+        </div>
+        <div class="flip-back">
+          <div class="quiz-question">What is the rule for ELITE? ⚠️</div>
+          <div class="card-rule" style="margin-top:10px">
+            <strong>Always consult the agency first</strong> — before any warnings go out.<br>
+            <span class="yes">✓ Let them send commission</span>, then proceed.
+          </div>
+          <div class="quiz-tap">Tap again to flip back</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <span class="flip-hint"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 .49-3.65"/></svg> Click to flip</span>
+      <div class="card-status" style="background:var(--elite);box-shadow:0 0 0 2px var(--elite-light)"></div>
+    </div>
+    <div class="card-checked"><div class="checkmark">✅</div></div>
+  </div>
+
+  <!-- JEAB -->
+  <div class="card" data-agency="JEAB" data-category="waived" data-keywords="jeab waived fees application charges free skip">
+    <div class="card-accent-bar"></div>
+    <div class="card-inner">
+      <div class="flip-container" id="flip-JEAB">
+        <div class="flip-front">
+          <div class="card-header">
+            <div class="card-icon">🆓</div>
+            <div class="card-title-group">
+              <div class="card-name">JEAB</div>
+              <div class="card-focus">Waived Fees</div>
+            </div>
+            <span class="card-badge">Waived</span>
+          </div>
+          <div class="card-rule">
+            <span class="yes">✓ Skip the charges.</span> Application fees are <strong>fully waived</strong> for all students.
+          </div>
+        </div>
+        <div class="flip-back">
+          <div class="quiz-question">What is the rule for JEAB? 🆓</div>
+          <div class="card-rule" style="margin-top:10px">
+            <strong>No application fees — ever.</strong><br>
+            <span class="yes">✓ Fully waived</span> for every student, no exceptions.
+          </div>
+          <div class="quiz-tap">Tap again to flip back</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <span class="flip-hint"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 .49-3.65"/></svg> Click to flip</span>
+      <div class="card-status" style="background:var(--jeab);box-shadow:0 0 0 2px var(--jeab-light)"></div>
+    </div>
+    <div class="card-checked"><div class="checkmark">✅</div></div>
+  </div>
+
+  <!-- RNK -->
+  <div class="card" data-agency="RNK" data-category="vacation" data-keywords="rnk vacation approve send students cleared">
+    <div class="card-accent-bar"></div>
+    <div class="card-inner">
+      <div class="flip-container" id="flip-RNK">
+        <div class="flip-front">
+          <div class="card-header">
+            <div class="card-icon">🏖️</div>
+            <div class="card-title-group">
+              <div class="card-name">RNK</div>
+              <div class="card-focus">Vacation Approvals</div>
+            </div>
+            <span class="card-badge">Vacation</span>
+          </div>
+          <div class="card-rule">
+            You are <span class="yes">✓ cleared to approve</span> and send students on vacation if they request it.
+          </div>
+        </div>
+        <div class="flip-back">
+          <div class="quiz-question">What is the rule for RNK? 🏖️</div>
+          <div class="card-rule" style="margin-top:10px">
+            <strong>You have approval authority.</strong><br>
+            <span class="yes">✓ Approve & send</span> students on vacation upon request. ⚠️ See Maria exception!
+          </div>
+          <div class="quiz-tap">Tap again to flip back</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <span class="flip-hint"><svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 .49-3.65"/></svg> Click to flip</span>
+      <div class="card-status" style="background:var(--rnk);box-shadow:0 0 0 2px var(--rnk-light)"></div>
+    </div>
+    <div class="card-checked"><div class="checkmark">✅</div></div>
+  </div>
+
+</div>
+
+<!-- EMPTY STATE -->
+<div class="empty" id="emptyState">
+  <div class="empty-emoji">🔍</div>
+  <p>No agencies match your search. Try a different keyword.</p>
+</div>
+
+<!-- SPECIAL EXCEPTION -->
+<div class="exception-banner" id="exceptionSection">
+  <div class="exception-card" onclick="toggleException()">
+    <div class="exc-header">
+      <div class="exc-pulse">🚨</div>
+      <div>
+        <div class="exc-title">SPECIAL EXCEPTION: Maria RNK</div>
+        <div class="exc-subtitle">Overrides standard RNK rules — click to expand</div>
+      </div>
+    </div>
+    <div class="exc-body" id="excBody" style="display:none">
+      If a student is specifically under <span class="exc-tag">Maria RNK</span>, the standard RNK rules <strong>do not apply</strong>.<br><br>
+      Follow this exact sequence instead:
+      <div class="exc-steps">
+        <div class="exc-step"><div class="exc-step-num">1</div>Receive <strong>full payment</strong> first</div>
+        <div class="exc-step"><div class="exc-step-num">2</div>Then issue <strong>30% commission</strong></div>
+      </div>
+    </div>
+    <div class="exc-expand" id="excHint">▼ Tap to expand</div>
+  </div>
+</div>
+
+<div class="spacer"></div>
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+  let currentFilter = 'all';
+  let currentMode = 'read'; // 'read' | 'flip'
+  let quizMode = false;
+  let quizReviewed = new Set();
+  let excOpen = false;
+
+  // CARD CLICK
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('click', function(e) {
+      const agency = this.dataset.agency;
+      const flipEl = document.getElementById('flip-' + agency);
+
+      if (quizMode) {
+        // In quiz mode: flip reveals answer, mark reviewed
+        flipEl.classList.toggle('flipped');
+        if (!quizReviewed.has(agency)) {
+          quizReviewed.add(agency);
+          this.classList.add('reviewed');
+          updateQuizProgress();
+        }
+      } else if (currentMode === 'flip') {
+        flipEl.classList.toggle('flipped');
+      }
+      // read mode: no flip
+    });
+  });
+
+  function setMode(mode) {
+    currentMode = mode;
+    quizMode = false;
+    document.getElementById('mode-read').classList.toggle('active', mode === 'read');
+    document.getElementById('mode-flip').classList.toggle('active', mode === 'flip');
+    document.getElementById('quizBar').classList.remove('visible');
+
+    // Update nav pills
+    document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+    document.querySelector('.nav-pill:first-child').classList.add('active');
+
+    // reset flips
+    document.querySelectorAll('.flip-container').forEach(f => f.classList.remove('flipped'));
+
+    // update hints
+    updateFlipHints(mode);
+  }
+
+  function updateFlipHints(mode) {
+    document.querySelectorAll('.flip-hint').forEach(h => {
+      if (mode === 'read') h.innerHTML = '<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 .49-3.65"/></svg> Click to flip';
+      else if (mode === 'flip') h.innerHTML = '🔄 Flip to reveal';
+    });
+  }
+
+  function setView(view) {
+    document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+    if (view === 'cards') {
+      document.querySelector('.nav-pill:first-child').classList.add('active');
+      setMode('read');
+      document.getElementById('quizBar').classList.remove('visible');
+      quizMode = false;
+    } else if (view === 'quiz') {
+      document.querySelectorAll('.nav-pill')[1].classList.add('active');
+      startQuizMode();
+    }
+  }
+
+  function startQuizMode() {
+    quizMode = true;
+    currentMode = 'flip';
+    document.getElementById('mode-flip').classList.add('active');
+    document.getElementById('mode-read').classList.remove('active');
+    document.getElementById('quizBar').classList.add('visible');
+    quizReviewed.clear();
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('reviewed'));
+    document.querySelectorAll('.flip-container').forEach(f => f.classList.remove('flipped'));
+    updateQuizProgress();
+    document.querySelectorAll('.flip-hint').forEach(h => h.innerHTML = '🧠 Tap to reveal rule');
+  }
+
+  function updateQuizProgress() {
+    const total = document.querySelectorAll('.card:not(.hidden)').length;
+    const done = quizReviewed.size;
+    document.getElementById('quizScore').textContent = done + ' / ' + total;
+    document.getElementById('progressFill').style.width = (done / total * 100) + '%';
+    if (done === total) {
+      document.getElementById('quizLabel').textContent = '🎉 All reviewed! Great job!';
+    } else {
+      document.getElementById('quizLabel').textContent = 'Tap a card to reveal its rule';
+    }
+  }
+
+  function resetQuiz() {
+    quizReviewed.clear();
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('reviewed'));
+    document.querySelectorAll('.flip-container').forEach(f => f.classList.remove('flipped'));
+    updateQuizProgress();
+  }
+
+  function setFilter(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filterCards();
+  }
+
+  function filterCards() {
+    const q = document.getElementById('search').value.toLowerCase().trim();
+    let visible = 0;
+
+    document.querySelectorAll('.card').forEach(card => {
+      const catMatch = currentFilter === 'all' || card.dataset.category === currentFilter;
+      const keywords = card.dataset.keywords || '';
+      const textMatch = !q || keywords.includes(q) || card.dataset.agency.toLowerCase().includes(q);
+      const show = catMatch && textMatch;
+      card.classList.toggle('hidden', !show);
+      if (show) visible++;
+    });
+
+    document.getElementById('emptyState').classList.toggle('visible', visible === 0);
+  }
+
+  function scrollToException() {
+    document.getElementById('exceptionSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // flash
+    const card = document.querySelector('.exception-card');
+    card.style.transform = 'scale(1.02)';
+    setTimeout(() => card.style.transform = '', 300);
+    if (!excOpen) {
+      setTimeout(() => toggleException(), 400);
+    }
+  }
+
+  function toggleException() {
+    excOpen = !excOpen;
+    document.getElementById('excBody').style.display = excOpen ? 'block' : 'none';
+    document.getElementById('excHint').textContent = excOpen ? '▲ Tap to collapse' : '▼ Tap to expand';
+  }
+
+  // Stagger card animation delays
+  document.querySelectorAll('.card').forEach((card, i) => {
+    card.style.animationDelay = (i * 0.07) + 's';
+  });
+</script>
+</body>
+</html>
